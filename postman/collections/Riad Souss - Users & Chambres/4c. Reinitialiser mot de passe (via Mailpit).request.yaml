@@ -1,0 +1,20 @@
+$kind: http-request
+name: 4c. Reinitialiser mot de passe (via Mailpit)
+method: POST
+url: '{{usersUrl}}/api/auth/reinitialiser/'
+order: 4200
+headers:
+  Content-Type: application/json
+body:
+  type: json
+  content: |-
+    {
+      "uid": "COLLER_UID_DEPUIS_MAILPIT",
+      "jeton": "COLLER_JETON_DEPUIS_MAILPIT",
+      "mot_de_passe": "NouveauPass2026!"
+    }
+scripts:
+  - type: afterResponse
+    language: text/javascript
+    code: |-
+      pm.test('Mot de passe réinitialisé (200)', () => pm.response.to.have.status(200));

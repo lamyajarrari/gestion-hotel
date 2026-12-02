@@ -1,0 +1,25 @@
+$kind: http-request
+name: 8. Ajouter Indisponibilite Admin
+method: POST
+url: '{{chambresUrl}}/api/admin/indisponibilites/'
+order: 8000
+auth:
+  type: bearer
+  credentials:
+    token: '{{adminToken}}'
+headers:
+  Content-Type: application/json
+body:
+  type: json
+  content: |-
+    {
+      "chambre": {{chambreId}},
+      "date_debut": "2026-12-10",
+      "date_fin": "2026-12-15",
+      "motif": "Rénovation zellige"
+    }
+scripts:
+  - type: afterResponse
+    language: text/javascript
+    code: |-
+      pm.test('Indisponibilité ajoutée (201)', () => pm.response.to.have.status(201));

@@ -1,0 +1,10 @@
+$kind: http-request
+name: 5. Lister Chambres Public
+method: GET
+url: '{{chambresUrl}}/api/chambres/'
+order: 5000
+scripts:
+  - type: afterResponse
+    language: text/javascript
+    code: |-
+      pm.test('Liste publique OK (200)', () => pm.response.to.have.status(200));

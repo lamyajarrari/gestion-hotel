@@ -1,0 +1,10 @@
+$kind: http-request
+name: 7b. Detail Chambre Public
+method: GET
+url: '{{chambresUrl}}/api/chambres/{{chambreId}}/'
+order: 7100
+scripts:
+  - type: afterResponse
+    language: text/javascript
+    code: |-
+      pm.test('Détail chambre OK (200)', () => pm.response.to.have.status(200));

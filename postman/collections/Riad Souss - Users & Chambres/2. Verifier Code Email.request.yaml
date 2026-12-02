@@ -1,0 +1,21 @@
+$kind: http-request
+name: 2. Verifier Code Email
+method: POST
+url: '{{usersUrl}}/api/auth/verifier-code/'
+order: 2000
+headers:
+  Content-Type: application/json
+body:
+  type: json
+  content: |-
+    {
+      "email": "sara.client@riad-souss.ma",
+      "code": "000000"
+    }
+scripts:
+  - type: afterResponse
+    language: text/javascript
+    code: |-
+      pm.test('Compte activé (200)', () => pm.response.to.have.status(200));
+      const res = pm.response.json();
+      if (res.jeton) pm.environment.set('clientToken', res.jeton);

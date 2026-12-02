@@ -1,0 +1,23 @@
+$kind: http-request
+name: 7c. Modifier Chambre Admin
+method: PATCH
+url: '{{chambresUrl}}/api/admin/chambres/{{chambreId}}/'
+order: 7200
+auth:
+  type: bearer
+  credentials:
+    token: '{{adminToken}}'
+headers:
+  Content-Type: application/json
+body:
+  type: json
+  content: |-
+    {
+      "tarif": "1650.00",
+      "description": "Suite Royale rénovée avec terrasse panoramique"
+    }
+scripts:
+  - type: afterResponse
+    language: text/javascript
+    code: |-
+      pm.test('Chambre modifiée (200)', () => pm.response.to.have.status(200));

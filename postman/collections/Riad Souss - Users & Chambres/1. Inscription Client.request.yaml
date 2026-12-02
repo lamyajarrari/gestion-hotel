@@ -1,0 +1,21 @@
+$kind: http-request
+name: 1. Inscription Client
+method: POST
+url: '{{usersUrl}}/api/auth/inscription/'
+order: 1000
+headers:
+  Content-Type: application/json
+body:
+  type: json
+  content: |-
+    {
+      "email": "sara.client@riad-souss.ma",
+      "mot_de_passe": "RiadSouss2026!",
+      "nom": "Alami",
+      "prenom": "Sara"
+    }
+scripts:
+  - type: afterResponse
+    language: text/javascript
+    code: |-
+      pm.test('Inscription créée (201)', () => pm.response.to.have.status(201));

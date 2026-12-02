@@ -1,0 +1,21 @@
+$kind: http-request
+name: 4. Connexion Admin
+method: POST
+url: '{{usersUrl}}/api/auth/connexion/'
+order: 4000
+headers:
+  Content-Type: application/json
+body:
+  type: json
+  content: |-
+    {
+      "email": "admin@riad-souss.ma",
+      "mot_de_passe": "Admin2026!"
+    }
+scripts:
+  - type: afterResponse
+    language: text/javascript
+    code: |-
+      pm.test('Connexion admin OK (200)', () => pm.response.to.have.status(200));
+      const res = pm.response.json();
+      if (res.jeton) pm.environment.set('adminToken', res.jeton);

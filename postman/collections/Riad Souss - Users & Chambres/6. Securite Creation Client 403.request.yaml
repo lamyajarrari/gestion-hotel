@@ -1,0 +1,25 @@
+$kind: http-request
+name: 6. Securite Creation Client 403
+method: POST
+url: '{{chambresUrl}}/api/admin/chambres/'
+order: 6000
+auth:
+  type: bearer
+  credentials:
+    token: '{{clientToken}}'
+headers:
+  Content-Type: application/json
+body:
+  type: json
+  content: |-
+    {
+      "numero": "999",
+      "type": "SUITE",
+      "capacite": 2,
+      "tarif": "1500.00"
+    }
+scripts:
+  - type: afterResponse
+    language: text/javascript
+    code: |-
+      pm.test('Accès refusé au client (403)', () => pm.response.to.have.status(403));

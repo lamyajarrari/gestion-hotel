@@ -1,0 +1,20 @@
+$kind: http-request
+name: 4d. Changer mot de passe
+method: POST
+url: '{{usersUrl}}/api/auth/changer-mot-de-passe/'
+order: 4300
+headers:
+  Content-Type: application/json
+body:
+  type: json
+  content: |-
+    {
+      "email": "sara.client@riad-souss.ma",
+      "ancien": "NouveauPass2026!",
+      "mot_de_passe": "RiadSouss2026!"
+    }
+scripts:
+  - type: afterResponse
+    language: text/javascript
+    code: |-
+      pm.test('Changement de mot de passe OK (200)', () => pm.response.to.have.status(200));

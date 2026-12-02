@@ -1,0 +1,16 @@
+name: Riad-Souss-Integration
+values:
+  - key: usersUrl
+    value: ''
+  - key: chambresUrl
+    value: ''
+  - key: reservationsUrl
+    value: ''
+  - key: adminToken
+    value: ''
+  - key: clientToken
+    value: ''
+  - key: clientId
+    value: ''
+  - key: chambreId
+    value: ''

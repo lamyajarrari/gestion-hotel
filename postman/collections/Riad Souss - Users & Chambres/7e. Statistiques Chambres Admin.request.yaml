@@ -1,0 +1,14 @@
+$kind: http-request
+name: 7e. Statistiques Chambres Admin
+method: GET
+url: '{{chambresUrl}}/api/admin/chambres/statistiques/'
+order: 7400
+auth:
+  type: bearer
+  credentials:
+    token: '{{adminToken}}'
+scripts:
+  - type: afterResponse
+    language: text/javascript
+    code: |-
+      pm.test('Statistiques OK (200)', () => pm.response.to.have.status(200));

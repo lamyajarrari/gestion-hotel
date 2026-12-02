@@ -1,0 +1,14 @@
+$kind: http-request
+name: 9. Supprimer Chambre Admin
+method: DELETE
+url: '{{chambresUrl}}/api/admin/chambres/{{chambreId}}/'
+order: 9000
+auth:
+  type: bearer
+  credentials:
+    token: '{{adminToken}}'
+scripts:
+  - type: afterResponse
+    language: text/javascript
+    code: |-
+      pm.test('Chambre supprimée (204)', () => pm.response.to.have.status(204));

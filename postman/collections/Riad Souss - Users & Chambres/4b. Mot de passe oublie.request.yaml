@@ -1,0 +1,18 @@
+$kind: http-request
+name: 4b. Mot de passe oublie
+method: POST
+url: '{{usersUrl}}/api/auth/mot-de-passe-oublie/'
+order: 4100
+headers:
+  Content-Type: application/json
+body:
+  type: json
+  content: |-
+    {
+      "email": "sara.client@riad-souss.ma"
+    }
+scripts:
+  - type: afterResponse
+    language: text/javascript
+    code: |-
+      pm.test('Demande reset acceptée (200)', () => pm.response.to.have.status(200));

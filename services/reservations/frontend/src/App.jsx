@@ -1,10 +1,10 @@
+import { useState, useEffect } from "react";
 import {
   BrowserRouter,
   Routes,
   Route,
   Navigate,
   Outlet,
-  useSearchParams,
 } from "react-router-dom";
 
 import Navbar from "./components/Navbar";
@@ -32,17 +32,39 @@ function extraireRole(token) {
   }
 }
 
+// Récupère le token depuis localStorage ou via postMessage depuis l'onglet chambres
+function useTokenActif() {
+  const [token, setToken] = useState(() => lireToken());
+  const [enAttente, setEnAttente] = useState(
+    () => !lireToken() && Boolean(window.opener)
+  );
+
+  useEffect(() => {
+    if (token || !window.opener) return;
+
+    function onMessage(event) {
+      if (event.origin === "http://localhost:3001" && event.data?.token) {
+        enregistrerToken(event.data.token);
+        setToken(event.data.token);
+        setEnAttente(false);
+      }
+    }
+
+    window.addEventListener("message", onMessage);
+    window.opener.postMessage("PRET", "http://localhost:3001");
+
+    return () => window.removeEventListener("message", onMessage);
+  }, [token]);
+
+  return { token, enAttente };
+}
+
 // Passerelle pour les pages Client (/reserver, /client/reservations)
 function ClientProtege({ children }) {
-  const [searchParams] = useSearchParams();
-  const tokenUrl = searchParams.get("token");
+  const { token, enAttente } = useTokenActif();
 
-  if (tokenUrl) {
-    enregistrerToken(tokenUrl);
-  }
-
-  const tokenActif = tokenUrl || lireToken();
-  if (!tokenActif) {
+  if (enAttente) return null;
+  if (!token) {
     return <Navigate to="/connexion" replace />;
   }
 
@@ -51,20 +73,15 @@ function ClientProtege({ children }) {
 
 // Protection stricte de l'espace Administrateur
 function AdminProtege() {
-  const [searchParams] = useSearchParams();
-  const tokenUrl = searchParams.get("token");
+  const { token, enAttente } = useTokenActif();
 
-  if (tokenUrl) {
-    enregistrerToken(tokenUrl);
-  }
-
-  const tokenActif = tokenUrl || lireToken();
-  if (!tokenActif) {
+  if (enAttente) return null;
+  if (!token) {
     return <Navigate to="/connexion" replace />;
   }
 
   // Empêche un client d'accéder au dashboard admin
-  if (extraireRole(tokenActif) !== "admin") {
+  if (extraireRole(token) !== "admin") {
     return <Navigate to="/client/reservations" replace />;
   }
 
