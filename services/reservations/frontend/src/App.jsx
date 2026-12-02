@@ -1,10 +1,11 @@
-import { useState, useEffect } from "react";
+import { useEffect } from "react";
 import {
   BrowserRouter,
   Routes,
   Route,
   Navigate,
   Outlet,
+  useSearchParams,
 } from "react-router-dom";
 
 import Navbar from "./components/Navbar";
@@ -32,39 +33,27 @@ function extraireRole(token) {
   }
 }
 
-// Récupère le token depuis localStorage ou via postMessage depuis l'onglet chambres
-function useTokenActif() {
-  const [token, setToken] = useState(() => lireToken());
-  const [enAttente, setEnAttente] = useState(
-    () => !lireToken() && Boolean(window.opener)
-  );
+function useNettoyerTokenUrl() {
+  const [searchParams, setSearchParams] = useSearchParams();
+  const tokenUrl = searchParams.get("token");
 
   useEffect(() => {
-    if (token || !window.opener) return;
-
-    function onMessage(event) {
-      if (event.origin === "http://localhost:3001" && event.data?.token) {
-        enregistrerToken(event.data.token);
-        setToken(event.data.token);
-        setEnAttente(false);
-      }
+    if (tokenUrl) {
+      enregistrerToken(tokenUrl);
+      const nouveauxParams = new URLSearchParams(searchParams);
+      nouveauxParams.delete("token");
+      setSearchParams(nouveauxParams, { replace: true });
     }
+  }, [tokenUrl, searchParams, setSearchParams]);
 
-    window.addEventListener("message", onMessage);
-    window.opener.postMessage("PRET", "http://localhost:3001");
-
-    return () => window.removeEventListener("message", onMessage);
-  }, [token]);
-
-  return { token, enAttente };
+  return tokenUrl || lireToken();
 }
 
 // Passerelle pour les pages Client (/reserver, /client/reservations)
 function ClientProtege({ children }) {
-  const { token, enAttente } = useTokenActif();
+  const tokenActif = useNettoyerTokenUrl();
 
-  if (enAttente) return null;
-  if (!token) {
+  if (!tokenActif) {
     return <Navigate to="/connexion" replace />;
   }
 
@@ -73,15 +62,14 @@ function ClientProtege({ children }) {
 
 // Protection stricte de l'espace Administrateur
 function AdminProtege() {
-  const { token, enAttente } = useTokenActif();
+  const tokenActif = useNettoyerTokenUrl();
 
-  if (enAttente) return null;
-  if (!token) {
+  if (!tokenActif) {
     return <Navigate to="/connexion" replace />;
   }
 
   // Empêche un client d'accéder au dashboard admin
-  if (extraireRole(token) !== "admin") {
+  if (extraireRole(tokenActif) !== "admin") {
     return <Navigate to="/client/reservations" replace />;
   }
 

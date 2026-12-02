@@ -21,22 +21,12 @@ export default function ChambreCard({ chambre }) {
       return;
     }
 
-    // Envoie uniquement le numéro de chambre dans l'URL (sans le token)
-    const params = new URLSearchParams({ chambre: chambre.numero });
-    const fenetre = window.open(
-      `http://localhost:3002/reserver?${params.toString()}`,
-      "_blank"
-    );
-
-    // Dès que l'onglet réservations est prêt, on lui transmet le token via postMessage
-    function onMessage(event) {
-      if (event.origin === "http://localhost:3002" && event.data === "PRET") {
-        fenetre?.postMessage({ token }, "http://localhost:3002");
-        window.removeEventListener("message", onMessage);
-      }
-    }
-
-    window.addEventListener("message", onMessage);
+    // Redirige vers le microservice Réservations (port 3002) avec la chambre et le jeton
+    const params = new URLSearchParams({
+      chambre: chambre.numero,
+      token,
+    });
+    window.location.href = `http://localhost:3002/reserver?${params.toString()}`;
   }
 
   return (
